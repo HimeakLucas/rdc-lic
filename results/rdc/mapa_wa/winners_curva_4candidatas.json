@@ -1,0 +1,238 @@
+{
+ "cells": "results/rdc/cells_wa/kodak__*.json",
+ "corpus": "kodak",
+ "rate_points": [
+  "D01-A040",
+  "D03-A040",
+  "D10-A040",
+  "D11-A040",
+  "D13-A040"
+ ],
+ "units": {
+  "D": "MSE (8-bit RGB)",
+  "R": "Mb/s at 1920x1080, 30 Hz (bpp x 62.208)",
+  "C": "kMAC-equivalent/pixel, dec",
+  "lambda_gamma": "dB = 10 log10 of the linear weight"
+ },
+ "cost": "curve cost, ICIP 2026 Eqs. 7-9",
+ "lambda_db": [
+  -60.0,
+  40.0
+ ],
+ "gamma_db": [
+  -60.0,
+  40.0
+ ],
+ "grid": 400,
+ "max_mse_ratio": 2.0,
+ "n_points": 238,
+ "n_configurations": 166,
+ "n_admissible_points": 5,
+ "n_admissible_configurations": 4,
+ "n_winners": 4,
+ "fp32": {
+  "rate_mbps": [
+   15.008164668560028,
+   20.703422245502473,
+   24.943808853149413,
+   29.326607897758482,
+   40.49184991264343
+  ],
+  "mse": [
+   60.63628061612447,
+   38.79225214322408,
+   31.414654056231182,
+   26.86926515897115,
+   21.967594623565674
+  ],
+  "kmaceq_px": 342.158
+ },
+ "streaming": {
+  "lambda": 7.02,
+  "gamma": 1.14,
+  "winner": "s8/10 h8/10 c8/10"
+ },
+ "pointwise_dominated": {
+  "n_points": 0,
+  "plane_share_won": 0.0
+ },
+ "winners": [
+  {
+   "label": "W8A8",
+   "spec": {
+    "g_a": [
+     8,
+     8
+    ],
+    "g_s": [
+     8,
+     8
+    ],
+    "hyper": [
+     8,
+     8
+    ],
+    "context": [
+     8,
+     8
+    ]
+   },
+   "plane_share": 0.2883625,
+   "kmaceq_px": 21.384875,
+   "points": {
+    "uniform/W8A8/tf_enhanced": 0.2883625
+   },
+   "rate_mbps": [
+    17.294883968353272,
+    23.78325641298294,
+    27.922963185310362,
+    35.95247450065613,
+    70.16851057434083
+   ],
+   "mse": [
+    73.87648518880208,
+    50.64247314135233,
+    45.905022303263344,
+    44.267500718434654,
+    38.538179318110146
+   ],
+   "mean_rate_change_pct_vs_fp32": 27.587949254376053,
+   "mean_psnr_change_db_vs_fp32": -1.6544188112917755,
+   "pointwise_dominated_by": null,
+   "rate_points_used": null
+  },
+  {
+   "label": "s8/10 h8/10 c8/10",
+   "spec": {
+    "g_a": [
+     32,
+     32
+    ],
+    "g_s": [
+     8,
+     10
+    ],
+    "hyper": [
+     8,
+     10
+    ],
+    "context": [
+     8,
+     10
+    ]
+   },
+   "plane_share": 0.217525,
+   "kmaceq_px": 26.73109375,
+   "points": {
+    "mix/g_a:FP32,g_s:W8A10,hyper:W8A10,context:W8A10/tf_enhanced": 0.217525
+   },
+   "rate_mbps": [
+    15.105917784690858,
+    20.89527308177948,
+    25.14158253479004,
+    29.589512021541594,
+    40.869500315666194
+   ],
+   "mse": [
+    62.5134801864624,
+    40.347636779149376,
+    33.11571617921194,
+    28.526612758636475,
+    23.571454127629597
+   ],
+   "mean_rate_change_pct_vs_fp32": 0.839999918459835,
+   "mean_psnr_change_db_vs_fp32": -0.2196287773512399,
+   "pointwise_dominated_by": null,
+   "rate_points_used": null
+  },
+  {
+   "label": "W16A16",
+   "spec": {
+    "g_a": [
+     16,
+     16
+    ],
+    "g_s": [
+     16,
+     16
+    ],
+    "hyper": [
+     16,
+     16
+    ],
+    "context": [
+     16,
+     16
+    ]
+   },
+   "plane_share": 0.39586875,
+   "kmaceq_px": 85.5395,
+   "points": {
+    "uniform/W16A16/minmax": 0.21925625,
+    "uniform/W16A16/tf_enhanced": 0.1766125
+   },
+   "rate_mbps": [
+    15.013327706336975,
+    20.700986087322235,
+    24.94973950052261,
+    29.323591262340546,
+    40.48977040672302
+   ],
+   "mse": [
+    60.60831348101298,
+    38.78946097691854,
+    31.406405965487163,
+    26.882644653320312,
+    21.98022770881653
+   ],
+   "mean_rate_change_pct_vs_fp32": 0.006197732558033131,
+   "mean_psnr_change_db_vs_fp32": -0.00024047626443143662,
+   "pointwise_dominated_by": null,
+   "rate_points_used": null
+  },
+  {
+   "label": "FP32",
+   "spec": {
+    "g_a": [
+     32,
+     32
+    ],
+    "g_s": [
+     32,
+     32
+    ],
+    "hyper": [
+     32,
+     32
+    ],
+    "context": [
+     32,
+     32
+    ]
+   },
+   "plane_share": 0.09824375,
+   "kmaceq_px": 342.158,
+   "points": {
+    "fp32": 0.09824375
+   },
+   "rate_mbps": [
+    15.008164668560028,
+    20.703422245502473,
+    24.943808853149413,
+    29.326607897758482,
+    40.49184991264343
+   ],
+   "mse": [
+    60.63628061612447,
+    38.79225214322408,
+    31.414654056231182,
+    26.86926515897115,
+    21.967594623565674
+   ],
+   "mean_rate_change_pct_vs_fp32": 0.0,
+   "mean_psnr_change_db_vs_fp32": 0.0,
+   "pointwise_dominated_by": null,
+   "rate_points_used": null
+  }
+ ]
+}
