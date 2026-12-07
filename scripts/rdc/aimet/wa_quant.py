@@ -47,7 +47,9 @@ def config_file(per_channel=True):
     cfg["defaults"]["per_channel_quantization"] = pc
     for t in ("Conv", "ConvTranspose", "Gemm", "MatMul"):
         cfg["op_type"].setdefault(t, {})["per_channel_quantization"] = pc
-    path = os.path.join(tempfile.gettempdir(), f"aimet_wa_{'pc' if per_channel else 'pt'}.json")
+    # One file per process: the rate points run as parallel processes, and a shared path let one
+    # of them read the file while another was rewriting it (empty JSON, failed configuration).
+    path = os.path.join(tempfile.gettempdir(), f"aimet_wa_{'pc' if per_channel else 'pt'}_{os.getpid()}.json")
     with open(path, "w") as fh:
         json.dump(cfg, fh)
     return path

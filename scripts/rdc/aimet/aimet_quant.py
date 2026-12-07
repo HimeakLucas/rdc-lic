@@ -42,8 +42,9 @@ def config_file(per_channel, symmetric):
         "op_type": {t: {"per_channel_quantization": pc} for t in ("Conv", "ConvTranspose", "Gemm", "MatMul")},
         "supergroups": [], "model_input": {"is_input_quantized": "True"}, "model_output": {},
     }
+    # One file per process, so parallel sweeps never read a file another one is rewriting.
     path = os.path.join(tempfile.gettempdir(),
-                        f"aimet_wonly_{'pc' if per_channel else 'pt'}_{'sym' if symmetric else 'asym'}.json")
+                        f"aimet_wonly_{'pc' if per_channel else 'pt'}_{'sym' if symmetric else 'asym'}_{os.getpid()}.json")
     with open(path, "w") as fh:
         json.dump(cfg, fh)
     return path
