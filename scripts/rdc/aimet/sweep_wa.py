@@ -32,11 +32,13 @@ cell's own fp32 point exactly.
     python scripts/rdc/aimet/sweep_wa.py --families uniform
     python scripts/rdc/aimet/sweep_wa.py --families one-block --block_w 10,8,6 --block_a 12,10,8
     python scripts/rdc/aimet/sweep_wa.py --families mixed --menu W10A12,W8A12,W8A8 --menu_hyper W10A12,W8A8
+    python scripts/rdc/aimet/sweep_wa.py --families mixed --menu FP32,W8A8,W6A10 --shuffle_seed 1130
 """
 import argparse
 import itertools
 import json
 import os
+import random
 import sys
 import time
 import traceback
@@ -235,6 +237,8 @@ def main():
     ap.add_argument("--menu_g_a", default="FP32", help="Menu of the encoder transform, mixed family.")
     ap.add_argument("--mixed_scheme", default="tf_enhanced", help="Scheme of the one-block and mixed families.")
     ap.add_argument("--percentile", type=float, default=99.99)
+    ap.add_argument("--shuffle_seed", type=int, default=-1,
+                    help="Measure the configurations in a random order fixed by this seed (-1: grid order).")
     ap.add_argument("--calib", default="datasets/calib_div2k", help="Calibration images, disjoint from the corpus.")
     ap.add_argument("--calib_limit", type=int, default=16)
     ap.add_argument("--calib_batch", type=int, default=1, help="Images per calibration forward.")
@@ -252,6 +256,12 @@ def main():
     menus = {b: [parse_pair(t) for t in (getattr(args, f"menu_{b}") or args.menu).split(",")] for b in BLOCKS}
     block_grid = [(int(w), int(a)) for w in args.block_w.split(",") for a in args.block_a.split(",")]
     configs = build_configs(families, schemes, menus, args.mixed_scheme, block_grid)
+    if args.shuffle_seed >= 0:
+        # Same seed, same order in every rate process; an interrupted run then leaves a uniform
+        # random sample of the configurations instead of one corner of the grid. fp32 stays first.
+        rest = configs[1:]
+        random.Random(args.shuffle_seed).shuffle(rest)
+        configs = configs[:1] + rest
     corpora = [c for c in args.corpora.split(",") if c]
     rates = [r for r in args.rates.split(",") if r]
     by_family = {}
