@@ -75,7 +75,8 @@ def strip_activation_quantizers(sim_model):
 def count_quantizers(sim):
     n_param = n_act = 0
     for name, _q in sim.named_quantizers():
-        if ".param_quantizers." in name:
+        # a sim whose model is a single layer names them without a prefix
+        if name.startswith("param_quantizers.") or ".param_quantizers." in name:
             n_param += 1
         else:
             n_act += 1
