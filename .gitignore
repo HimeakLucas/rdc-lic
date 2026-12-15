@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode
+.idea/
+
+# Internal notes, reference papers and agent context stay local.
+CLAUDE.md
+/notas/
+/refs/
+.claude/
+/logs/
+*.pdf
+
+# Datasets are hosted externally.
+/datasets/
+
+# Checkpoints: the anchor is heavy; the tiny STanH derivations are kept so every
+# rate point can be rebuilt from the anchor alone.
+*.pth.tar
+!models/original_paper/STanH/derivations/*.pth.tar
+
+# Results: the JSONs are the evidence behind every figure, so they are versioned;
+# rendered figures are not.
+results/**
+!results/**/
+!results/**/*.json
+# Earlier experiments, kept on disk only.
+/results/rdc/arquivo/

@@ -1,0 +1,413 @@
+{
+ "cells": "results/rdc/cells_wa/kodak__*.json",
+ "n_rate_points": 5,
+ "scheme": "tf_enhanced",
+ "tol": 0.001,
+ "max_mse_ratio": 2.0,
+ "blocks": {
+  "g_a": {
+   "menu": [
+    "W6A8",
+    "W6A10",
+    "W6A12",
+    "W8A10",
+    "W8A12",
+    "W10A12"
+   ],
+   "pairs": [
+    {
+     "pair": "W6A8",
+     "wa": 48,
+     "rate_ratio": 1.1917991324369028,
+     "mse_ratio": 1.1669188811092188,
+     "max_mse_ratio": 1.276119030385725,
+     "max_rate_ratio": 1.6849140406432574,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W6A10",
+     "wa": 60,
+     "rate_ratio": 1.0105394536715624,
+     "mse_ratio": 1.0617433402239222,
+     "max_mse_ratio": 1.0905004972391101,
+     "max_rate_ratio": 1.055575266884056,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W8A8",
+     "wa": 64,
+     "rate_ratio": 1.2014563635884339,
+     "mse_ratio": 1.1102252481948798,
+     "max_mse_ratio": 1.1844552768973726,
+     "max_rate_ratio": 1.6641047192239884,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W6A12",
+     "wa": 72,
+     "rate_ratio": 0.9989982114430502,
+     "mse_ratio": 1.0549602936547138,
+     "max_mse_ratio": 1.0772522070061639,
+     "max_rate_ratio": 1.0115209723123642,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W8A10",
+     "wa": 80,
+     "rate_ratio": 1.0109604575410747,
+     "mse_ratio": 1.0077952308723828,
+     "max_mse_ratio": 1.0131296630072226,
+     "max_rate_ratio": 1.0292809053634668,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A8",
+     "wa": 80,
+     "rate_ratio": 1.2330493883127072,
+     "mse_ratio": 1.12048085203259,
+     "max_mse_ratio": 1.1836763829167678,
+     "max_rate_ratio": 1.5974366477030804,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W8A12",
+     "wa": 96,
+     "rate_ratio": 1.0012620895868278,
+     "mse_ratio": 1.0056797148004342,
+     "max_mse_ratio": 1.008992568130296,
+     "max_rate_ratio": 1.0018571291355027,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A10",
+     "wa": 100,
+     "rate_ratio": 1.0108684871431002,
+     "mse_ratio": 1.0054048778354474,
+     "max_mse_ratio": 1.0094438276815143,
+     "max_rate_ratio": 1.0362864273754246,
+     "admissible": true,
+     "dominated_by": "W8A12"
+    },
+    {
+     "pair": "W10A12",
+     "wa": 120,
+     "rate_ratio": 1.000776624590005,
+     "mse_ratio": 1.0010115907041564,
+     "max_mse_ratio": 1.0017326060053566,
+     "max_rate_ratio": 1.001824633617009,
+     "admissible": true,
+     "dominated_by": null
+    }
+   ]
+  },
+  "g_s": {
+   "menu": [
+    "W6A10",
+    "W8A8",
+    "W8A10",
+    "W8A12",
+    "W10A12"
+   ],
+   "pairs": [
+    {
+     "pair": "W6A8",
+     "wa": 48,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.7086582408026518,
+     "max_mse_ratio": 2.0429543864470228,
+     "max_rate_ratio": 1.0,
+     "admissible": false,
+     "dominated_by": null
+    },
+    {
+     "pair": "W6A10",
+     "wa": 60,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.3982401987552622,
+     "max_mse_ratio": 1.57328014037956,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W8A8",
+     "wa": 64,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.3360820657337797,
+     "max_mse_ratio": 1.4890289252468494,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W6A12",
+     "wa": 72,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.3665858878323909,
+     "max_mse_ratio": 1.5321353143018226,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": "W8A8"
+    },
+    {
+     "pair": "W8A10",
+     "wa": 80,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.0501454799724166,
+     "max_mse_ratio": 1.0737972878662623,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A8",
+     "wa": 80,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.315791405775119,
+     "max_mse_ratio": 1.439700359938963,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": "W8A10"
+    },
+    {
+     "pair": "W8A12",
+     "wa": 96,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.0242546179411778,
+     "max_mse_ratio": 1.0368855296563362,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A10",
+     "wa": 100,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.0325441817557068,
+     "max_mse_ratio": 1.047469787510006,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": "W8A12"
+    },
+    {
+     "pair": "W10A12",
+     "wa": 120,
+     "rate_ratio": 1.0,
+     "mse_ratio": 1.0045896563609655,
+     "max_mse_ratio": 1.0067050294535804,
+     "max_rate_ratio": 1.0,
+     "admissible": true,
+     "dominated_by": null
+    }
+   ]
+  },
+  "hyper": {
+   "menu": [
+    "W6A8",
+    "W6A10",
+    "W8A10"
+   ],
+   "pairs": [
+    {
+     "pair": "W6A8",
+     "wa": 48,
+     "rate_ratio": 1.0489178157766497,
+     "mse_ratio": 1.0045266708517349,
+     "max_mse_ratio": 1.0064205859767805,
+     "max_rate_ratio": 1.0868463357031428,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W6A10",
+     "wa": 60,
+     "rate_ratio": 1.0204353465523437,
+     "mse_ratio": 1.0027896410238775,
+     "max_mse_ratio": 1.0049978807925282,
+     "max_rate_ratio": 1.0366915450461285,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W8A8",
+     "wa": 64,
+     "rate_ratio": 1.0217528717869466,
+     "mse_ratio": 1.0030142584191988,
+     "max_mse_ratio": 1.0051186577955549,
+     "max_rate_ratio": 1.0371941599082968,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W6A12",
+     "wa": 72,
+     "rate_ratio": 1.0201851336054992,
+     "mse_ratio": 1.002051030044402,
+     "max_mse_ratio": 1.0035131766842478,
+     "max_rate_ratio": 1.0333867157699745,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W8A10",
+     "wa": 80,
+     "rate_ratio": 1.0002516351056323,
+     "mse_ratio": 1.0007455787213366,
+     "max_mse_ratio": 1.0020909312478703,
+     "max_rate_ratio": 1.0014305985393597,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A8",
+     "wa": 80,
+     "rate_ratio": 1.0228093482470113,
+     "mse_ratio": 1.0029768415078266,
+     "max_mse_ratio": 1.0048441639861947,
+     "max_rate_ratio": 1.04133100815471,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W8A12",
+     "wa": 96,
+     "rate_ratio": 1.001218545785982,
+     "mse_ratio": 1.0003740035720563,
+     "max_mse_ratio": 1.0008643068131544,
+     "max_rate_ratio": 1.0019498684292192,
+     "admissible": true,
+     "dominated_by": "W8A10"
+    },
+    {
+     "pair": "W10A10",
+     "wa": 100,
+     "rate_ratio": 0.9998161199828726,
+     "mse_ratio": 1.0006980200507094,
+     "max_mse_ratio": 1.0016079930305126,
+     "max_rate_ratio": 1.000621490891473,
+     "admissible": true,
+     "dominated_by": "W8A10"
+    },
+    {
+     "pair": "W10A12",
+     "wa": 120,
+     "rate_ratio": 1.0004085905091777,
+     "mse_ratio": 1.0002388655144534,
+     "max_mse_ratio": 1.0009336388290546,
+     "max_rate_ratio": 1.0013560891356517,
+     "admissible": true,
+     "dominated_by": "W8A10"
+    }
+   ]
+  },
+  "context": {
+   "menu": [
+    "W6A8",
+    "W6A10",
+    "W6A12",
+    "W8A10",
+    "W8A12",
+    "W10A12"
+   ],
+   "pairs": [
+    {
+     "pair": "W6A8",
+     "wa": 48,
+     "rate_ratio": 1.0919602069716317,
+     "mse_ratio": 1.0084714875089633,
+     "max_mse_ratio": 1.018652363973795,
+     "max_rate_ratio": 1.099734353302292,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W6A10",
+     "wa": 60,
+     "rate_ratio": 1.0419740297884572,
+     "mse_ratio": 1.002754839120932,
+     "max_mse_ratio": 1.0092481387573455,
+     "max_rate_ratio": 1.046677632847464,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W8A8",
+     "wa": 64,
+     "rate_ratio": 1.0637759020156696,
+     "mse_ratio": 1.0070468930969008,
+     "max_mse_ratio": 1.0118511407249582,
+     "max_rate_ratio": 1.0789729232023508,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W6A12",
+     "wa": 72,
+     "rate_ratio": 1.0385696517236338,
+     "mse_ratio": 1.002404240104401,
+     "max_mse_ratio": 1.0089295646311016,
+     "max_rate_ratio": 1.0423088299473047,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W8A10",
+     "wa": 80,
+     "rate_ratio": 1.0082047956431972,
+     "mse_ratio": 1.0002427414763333,
+     "max_mse_ratio": 1.0028797074225373,
+     "max_rate_ratio": 1.0122740039464195,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A8",
+     "wa": 80,
+     "rate_ratio": 1.0521240686535784,
+     "mse_ratio": 1.005746523764981,
+     "max_mse_ratio": 1.0108745973816755,
+     "max_rate_ratio": 1.0653078274216423,
+     "admissible": true,
+     "dominated_by": "W6A10"
+    },
+    {
+     "pair": "W8A12",
+     "wa": 96,
+     "rate_ratio": 1.0040995772599346,
+     "mse_ratio": 0.9998313762154819,
+     "max_mse_ratio": 1.0016542902485421,
+     "max_rate_ratio": 1.0059803198998096,
+     "admissible": true,
+     "dominated_by": null
+    },
+    {
+     "pair": "W10A10",
+     "wa": 100,
+     "rate_ratio": 1.004874086622934,
+     "mse_ratio": 0.9998799972388517,
+     "max_mse_ratio": 1.0005138109713543,
+     "max_rate_ratio": 1.0071624673524484,
+     "admissible": true,
+     "dominated_by": "W8A12"
+    },
+    {
+     "pair": "W10A12",
+     "wa": 120,
+     "rate_ratio": 1.000502344585631,
+     "mse_ratio": 0.9999757475159472,
+     "max_mse_ratio": 1.0002756947865807,
+     "max_rate_ratio": 1.0008101205302748,
+     "admissible": true,
+     "dominated_by": null
+    }
+   ]
+  }
+ }
+}

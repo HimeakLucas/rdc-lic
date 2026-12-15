@@ -1,0 +1,61 @@
+{
+ "cells_main": "results/rdc/cells_wa/kodak__*.json",
+ "cells_factorial": "results/rdc/cells_wa_factorial/kodak__*.json",
+ "cost": "point",
+ "max_mse_ratio": 2.0,
+ "grid": 300,
+ "lambda_db": [
+  -60.0,
+  40.0
+ ],
+ "gamma_db": [
+  -60.0,
+  40.0
+ ],
+ "tol": 0.01,
+ "agreement": {
+  "factorial": {
+   "several_within_tol": 1.0,
+   "blocks": {
+    "g_s": 0.43435555555555555,
+    "hyper": 0.0,
+    "context": 0.37924444444444444
+   },
+   "all_three": 0.0
+  },
+  "main_sweep": {
+   "n_configurations": 153,
+   "several_within_tol": 0.9838777777777777,
+   "g_a": 0.4466777777777778,
+   "g_s": 0.39237777777777777,
+   "hyper": 0.047577777777777774,
+   "context": 0.37912222222222225
+  },
+  "meaning": "share of the plane where every configuration within tol of the best cost gives the block the same pair as the winner"
+ },
+ "selector_hits_block_pair": {
+  "g_s": 0.9671333333333333,
+  "hyper": 0.7020777777777778,
+  "context": 0.9573444444444444
+ },
+ "prediction_hits_cheapest_pair_within_tol": {
+  "g_s": 0.8294666666666667,
+  "hyper": 0.9791888888888889,
+  "context": 0.9910666666666667
+ },
+ "selector_pick_truly_inadmissible": 0.0,
+ "gain_over_best_uniform_pct": {
+  "median": 0.5408738058829243,
+  "p95": 12.805335193823835,
+  "max": 17.17223203788918,
+  "share_above_1pct": 0.4569666666666667,
+  "share_above_5pct": 0.36136666666666667,
+  "streaming": 0.0
+ },
+ "selector_loss_pct": {
+  "median": 0.0,
+  "p95": 0.14037563479102688,
+  "max": 0.9435546353890656,
+  "streaming": 0.16085219281818386
+ }
+}

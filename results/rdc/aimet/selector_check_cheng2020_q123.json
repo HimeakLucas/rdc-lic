@@ -1,0 +1,163 @@
+{
+ "main_cells": "results/rdc/cells_wa_cheng2020/kodak__q[123].json",
+ "factorial_cells": "results/rdc/cells_wa_cheng2020/kodak__q[123].json",
+ "rate_points": [
+  "q1",
+  "q2",
+  "q3"
+ ],
+ "grid_step_db": 1.0,
+ "max_mse_ratio": 2.0,
+ "n_combinations": 1000,
+ "n_admissible": 700,
+ "draws": 500,
+ "units": "extra cost in percent of the true optimum's cost J (all 1000 measured)",
+ "costs": {
+  "curve": {
+   "selector": {
+    "median": 0.0,
+    "p95": 0.09607012571815066,
+    "max": 0.7288767890760939,
+    "share_within_0.1pct": 0.9590236251347907,
+    "share_within_1pct": 1.0,
+    "pick_truly_inadmissible_share": 0.0
+   },
+   "dominant": {
+    "median": 0.0,
+    "p95": 0.6305668728117109,
+    "max": 0.7603431913556946,
+    "share_within_0.1pct": 0.6658170767571807,
+    "share_within_1pct": 1.0
+   },
+   "one_block_only": {
+    "median": 1.5689710159434433,
+    "p95": 49.32996650247854,
+    "max": 49.446080794861615,
+    "share_within_0.1pct": 0.1970395059307911,
+    "share_within_1pct": 0.48279580433290853
+   },
+   "uniform": {
+    "median": 0.7553637278680414,
+    "p95": 2.9126315012055537,
+    "max": 3.9624665734647735,
+    "share_within_0.1pct": 0.08626605234780904,
+    "share_within_1pct": 0.5837662974218214
+   },
+   "random": {
+    "median": 0.7911284743268139,
+    "p95": 3.9316269512593816,
+    "max": 5.723103392068648,
+    "share_within_0.1pct": 0.13575394569159885,
+    "share_within_1pct": 0.6388581511616509,
+    "note": "mean over draws of each statistic"
+   },
+   "streaming": {
+    "true": "s8/12 h8/10 c10/12",
+    "selector": "s8/12 h8/10 c10/12",
+    "selector_extra_pct": 0.0
+   }
+  },
+  "point": {
+   "selector": {
+    "median": 0.012566518319756526,
+    "p95": 0.31934060461284997,
+    "max": 0.4724563922051006,
+    "share_within_0.1pct": 0.724928928536418,
+    "share_within_1pct": 1.0,
+    "pick_truly_inadmissible_share": 0.0
+   },
+   "dominant": {
+    "median": 0.2058996690516235,
+    "p95": 1.2993490952905473,
+    "max": 1.3164811378416408,
+    "share_within_0.1pct": 0.426624840701892,
+    "share_within_1pct": 0.8579551024409372
+   },
+   "one_block_only": {
+    "median": 1.4036324218533514,
+    "p95": 49.373903293031816,
+    "max": 49.45504292806804,
+    "share_within_0.1pct": 0.3100676404274091,
+    "share_within_1pct": 0.4691696892461523
+   },
+   "uniform": {
+    "median": 0.6062988169643901,
+    "p95": 1.2929744342965899,
+    "max": 4.684461075953172,
+    "share_within_0.1pct": 0.21654739731398884,
+    "share_within_1pct": 0.7129693167336536
+   },
+   "random": {
+    "median": 0.42264535312042245,
+    "p95": 3.3917722201125455,
+    "max": 4.9581435417865185,
+    "share_within_0.1pct": 0.1546518968728556,
+    "share_within_1pct": 0.7748695225958241,
+    "note": "mean over draws of each statistic"
+   },
+   "streaming": {
+    "true": "s8/10 h6/12 c8/12",
+    "selector": "s8/10 h6/10 c8/10",
+    "selector_extra_pct": 0.016073588562615093
+   }
+  },
+  "mean": {
+   "selector": {
+    "median": 0.0,
+    "p95": 0.2622910612382068,
+    "max": 0.29371514487124273,
+    "share_within_0.1pct": 0.7255171061660621,
+    "share_within_1pct": 1.0,
+    "pick_truly_inadmissible_share": 0.0
+   },
+   "dominant": {
+    "median": 0.15089106296695132,
+    "p95": 1.0639900091647947,
+    "max": 1.1160383309047228,
+    "share_within_0.1pct": 0.48299186354278995,
+    "share_within_1pct": 0.8938339378492305
+   },
+   "one_block_only": {
+    "median": 1.2543244881251026,
+    "p95": 49.32343272670072,
+    "max": 49.4447702713412,
+    "share_within_0.1pct": 0.21742966375845504,
+    "share_within_1pct": 0.48387412998725615
+   },
+   "uniform": {
+    "median": 0.622471397990565,
+    "p95": 1.1846193576037445,
+    "max": 4.379509961634187,
+    "share_within_0.1pct": 0.20252916380746985,
+    "share_within_1pct": 0.6500343103617292
+   },
+   "random": {
+    "median": 0.42158169746534896,
+    "p95": 3.6801965760166517,
+    "max": 4.973658371974352,
+    "share_within_0.1pct": 0.2608059994118223,
+    "share_within_1pct": 0.7931912557592393,
+    "note": "mean over draws of each statistic"
+   },
+   "streaming": {
+    "true": "s8/12 h8/10 c10/12",
+    "selector": "s8/12 h8/10 c10/12",
+    "selector_extra_pct": 0.0
+   }
+  }
+ },
+ "separable": {
+  "point": {
+   "same_as_enumeration_share": 1.0,
+   "filter_binds_share": 0.31732183119302027,
+   "evaluations_per_application": 90,
+   "evaluations_enumerating": 3000
+  },
+  "mean": {
+   "same_as_enumeration_share": 1.0,
+   "filter_binds_share": 0.2871287128712871,
+   "evaluations_per_application": 90,
+   "evaluations_enumerating": 3000
+  }
+ }
+}
