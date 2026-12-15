@@ -37,6 +37,8 @@ BLOCK_OF = {
     "entropy_bottleneck": "hyper",
     "cc_mean_transforms": "context", "cc_scale_transforms": "context",
     "lrp_transforms": "context",
+    # Cheng2020-attn (aimet/cheng2020.py); WACNN has no modules with these names
+    "h_s": "hyper", "context_prediction": "context", "entropy_parameters": "context",
 }
 
 

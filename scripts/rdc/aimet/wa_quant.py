@@ -77,7 +77,9 @@ def build_sims(model, spec, dummies, scheme="tf_enhanced", percentile=99.99, per
     cfg = config_file(per_channel)
     sims = {}
     inv = {"n_sims": 0, "n_param_quantizers": 0, "n_act_quantizers": 0}
-    for block, nets in nets_by_block(model).items():
+    # a codec wrapper can list its own nets; WACNN's are listed by aimet_quant
+    blocks = model.nets_by_block() if hasattr(model, "nets_by_block") else nets_by_block(model)
+    for block, nets in blocks.items():
         w, a = spec.get(block, (32, 32))
         if w >= 32 and a >= 32:
             continue
