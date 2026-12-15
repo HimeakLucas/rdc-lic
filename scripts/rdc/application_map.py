@@ -329,6 +329,288 @@ def fig_block_bits(W_point, meta, lam_db, gam_db, path):
     save(fig, path)
 
 
+SEQ_RAMP = ["#e6f0fd", "#b6d5f8", "#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0b2f5e"]   # light = cheap
+
+
+def pt(x, d=1):
+    """Number with a decimal comma, for the Portuguese labels."""
+    return f"{x:.{d}f}".replace(".", ",")
+
+
+def _main_piece(mask):
+    """Largest 4-connected piece of a region."""
+    from scipy.ndimage import label
+    lab, n = label(mask)
+    if n <= 1:
+        return mask
+    return lab == 1 + int(np.argmax(np.bincount(lab.ravel())[1:]))
+
+
+def _label_region(ax, mask, lam_db, gam_db, text, color, fontsize=6.8, min_depth=5, keep_clear=6.0, rotation=0):
+    """Write `text` at the point of the region farthest from its border, only if it fits inside.
+
+    The streaming star and `keep_clear` dB around it are kept free of labels.
+    """
+    from scipy.ndimage import distance_transform_edt
+    mask = _main_piece(mask)
+    depth = distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
+    sx, sy = 10 * np.log10(STREAMING[0]), 10 * np.log10(STREAMING[1])
+    L, G = np.meshgrid(lam_db, gam_db, indexing="ij")
+    depth[np.hypot(L - sx, G - sy) < keep_clear] = 0
+    i, j = np.unravel_index(int(np.argmax(depth)), depth.shape)
+    if depth[i, j] < min_depth:
+        return False
+    t = ax.text(lam_db[i], gam_db[j], text, ha="center", va="center", fontsize=fontsize, color=color,
+                fontweight="bold", linespacing=1.05, rotation=rotation)
+    bb = t.get_window_extent(ax.figure.canvas.get_renderer()).expanded(1.12, 1.18)
+    (x0, y0), (x1, y1) = ax.transData.inverted().transform([[bb.x0, bb.y0], [bb.x1, bb.y1]])
+    ia, ig = (lam_db >= x0) & (lam_db <= x1), (gam_db >= y0) & (gam_db <= y1)
+    inside = x0 >= lam_db[0] and x1 <= lam_db[-1] and y0 >= gam_db[0] and y1 <= gam_db[-1]
+    star_free = not (x0 <= sx <= x1 and y0 <= sy <= y1)
+    if not (inside and star_free and ia.any() and ig.any() and mask[np.ix_(ia, ig)].all()):
+        t.remove()
+        return False
+    return True
+
+
+def _axes_words(ax):
+    ax.set_xlabel(r"$\lambda$ (dB)   peso da taxa $\rightarrow$")
+    ax.set_ylabel(r"$\gamma$ (dB)   peso da complexidade $\rightarrow$")
+
+
+C_CLASSES = [15, 20, 25, 30, 40, 60, 100, 350]                       # kMAC-eq/px class edges
+C_CLASS_NAMES = ["< 20", "20–25", "25–30", "30–40", "40–60", "60–100", "> 100 (FP32 = 342)"]
+C_CLASS_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+
+
+def fig_map_complexity(W_spec, specs, C_of, lam_db, gam_db, title, subtitle, path, dominated=None, star_label="",
+                       fp32_label="342"):
+    """Winner map coloured by the winner's complexity, with the region borders and the names that fit.
+
+    With dozens of winners no categorical palette can name them all. The winner's complexity is
+    continuous and reads at a glance, the borders keep every region visible, and a name is
+    written only inside a region that can hold it, one block per line.
+    """
+    from matplotlib.colors import BoundaryNorm
+    lut = np.zeros(int(W_spec.max()) + 1)
+    for s, c in C_of.items():
+        lut[s] = c
+    norm = BoundaryNorm(C_CLASSES, len(C_CLASS_RAMP))
+    cmap = ListedColormap(C_CLASS_RAMP)
+    fig, ax = plt.subplots(figsize=(7.6, 5.4))
+    im = ax.imshow(lut[W_spec].T, origin="lower", aspect="auto", interpolation="nearest",
+                   extent=[lam_db[0], lam_db[-1], gam_db[0], gam_db[-1]], cmap=cmap, norm=norm)
+    L, G = np.meshgrid(lam_db, gam_db, indexing="ij")
+    wins = sorted(np.unique(W_spec), key=lambda s: -(W_spec == s).sum())
+    for s in wins:
+        ax.contour(L, G, (W_spec == s).astype(float), levels=[0.5], colors=[SURFACE], linewidths=0.6)
+    named = 0
+    for s in wins:
+        text = spec_label(specs[s]).replace(" ", "\n")
+        colour_ = "#ffffff" if int(norm(C_of[s])) >= 3 else INK
+        named += _label_region(ax, W_spec == s, lam_db, gam_db, text, colour_)
+    if dominated is not None and dominated.any():
+        with plt.rc_context({"hatch.linewidth": 0.45, "hatch.color": SURFACE}):
+            ax.contourf(L, G, dominated.astype(float), levels=[0.5, 1.5], colors="none", hatches=["///"])
+        for coll in ax.collections[-1:]:
+            coll.set_edgecolor(SURFACE)
+            coll.set_linewidth(0)
+    sx, sy = 10 * np.log10(STREAMING[0]), 10 * np.log10(STREAMING[1])
+    ax.plot([sx], [sy], marker="*", markersize=13, color=INK, markeredgecolor="#ffffff", markeredgewidth=1.0,
+            linestyle="", zorder=5)
+    if star_label:
+        ax.annotate(star_label, xy=(sx, sy), xytext=(sx + 7, sy + 9), fontsize=7, color=INK, fontweight="bold",
+                    ha="left", va="bottom", zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.3", fc=SURFACE, ec=AXIS, lw=0.6),
+                    arrowprops=dict(arrowstyle="-", color=INK, lw=0.7, shrinkA=0, shrinkB=6))
+    _axes_words(ax)
+    ax.set_title(title, loc="left", color=INK, pad=22)
+    ax.text(0, 1.015, subtitle, transform=ax.transAxes, fontsize=7.2, color=INK2, va="bottom")
+    cb = fig.colorbar(im, ax=ax, pad=0.02, fraction=0.045, spacing="uniform")
+    cb.set_ticks([np.sqrt(C_CLASSES[k] * C_CLASSES[k + 1]) for k in range(len(C_CLASS_NAMES))])
+    cb.set_ticklabels(C_CLASS_NAMES[:-1] + [C_CLASS_NAMES[-1].replace("342", fp32_label)])
+    cb.minorticks_off()
+    cb.set_label("complexidade da vencedora (kMAC-eq/px)", color=INK2)
+    cb.outline.set_edgecolor(AXIS)
+    note = (f"{len(wins)} regiões; {named} com nome. Rótulo: um bloco por linha (s = síntese, h = hiper, "
+            "c = contexto, a = análise; pesos/ativações em bits); bloco omitido fica em FP32.")
+    if dominated is not None and dominated.any():
+        note += f"\nHachurado: vencedora pior que o FP32 em todos os níveis ({pt(100 * dominated.mean(), 1)}% do plano)."
+    ax.text(0, -0.17, note, transform=ax.transAxes, fontsize=6.4, color=MUTED, va="top", linespacing=1.4)
+    save(fig, path)
+    return named
+
+
+def fig_map_numbered(W_spec, specs, C_of, rows, lam_db, gam_db, title, path, zoom=(-25.0, 20.0, -28.0, 10.0),
+                     dominated=None):
+    """Every winner identified without a legend of colours: numbered regions, a zoom, a key.
+
+    Regions are numbered by increasing complexity and coloured by complexity class. The thin
+    regions crowd around the centre of the plane, so a second panel enlarges that window; a
+    region too thin for its number in either panel is flagged in the key.
+    """
+    from matplotlib.colors import BoundaryNorm
+    from matplotlib.patches import Rectangle
+    by_label = {r["label"]: r for r in rows}
+    order = sorted(np.unique(W_spec), key=lambda s: (C_of[s], -(W_spec == s).sum()))
+    number = {s: k + 1 for k, s in enumerate(order)}
+    lut = np.zeros(int(W_spec.max()) + 1)
+    for s_, c in C_of.items():
+        lut[s_] = c
+    norm = BoundaryNorm(C_CLASSES, len(C_CLASS_RAMP))
+    cmap = ListedColormap(C_CLASS_RAMP)
+    sx, sy = 10 * np.log10(STREAMING[0]), 10 * np.log10(STREAMING[1])
+    ia, ig = np.argmin(abs(lam_db - sx)), np.argmin(abs(gam_db - sy))
+    s_star = int(W_spec[ia, ig])
+
+    fig = plt.figure(figsize=(13.6, 6.4))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.95], wspace=0.12, left=0.05, right=0.99, top=0.86, bottom=0.11)
+    ax_full, ax_zoom, ax_key = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
+    L, G = np.meshgrid(lam_db, gam_db, indexing="ij")
+    labelled = set()
+    for ax, window in ((ax_full, None), (ax_zoom, zoom)):
+        ax.imshow(lut[W_spec].T, origin="lower", aspect="auto", interpolation="nearest",
+                  extent=[lam_db[0], lam_db[-1], gam_db[0], gam_db[-1]], cmap=cmap, norm=norm)
+        for s in order:
+            ax.contour(L, G, (W_spec == s).astype(float), levels=[0.5], colors=[SURFACE], linewidths=0.6)
+        if dominated is not None and dominated.any():
+            with plt.rc_context({"hatch.linewidth": 0.45, "hatch.color": SURFACE}):
+                ax.contourf(L, G, dominated.astype(float), levels=[0.5, 1.5], colors="none", hatches=["///"])
+        if window is not None:
+            ax.set_xlim(window[0], window[1])
+            ax.set_ylim(window[2], window[3])
+            inside = (L >= window[0]) & (L <= window[1]) & (G >= window[2]) & (G <= window[3])
+        else:
+            inside = np.ones(W_spec.shape, bool)
+        for s in order:
+            mask = (W_spec == s) & inside
+            if not mask.any():
+                continue
+            colour_ = "#ffffff" if int(norm(C_of[s])) >= 3 else INK
+            fs = 7.5 if window is None else 8.5
+            clear = 2.5 if window is not None else 4.0
+            # full size first, then smaller, then turned for tall thin strips
+            for size, turn in ((fs, 0), (fs - 1.5, 0), (fs - 1.5, 90)):
+                if _label_region(ax, mask, lam_db, gam_db, str(number[s]), colour_, fontsize=size, min_depth=1.5,
+                                 keep_clear=clear, rotation=turn):
+                    labelled.add(s)
+                    break
+        ax.plot([sx], [sy], marker="*", markersize=14, color=INK, markeredgecolor="#ffffff", markeredgewidth=1.0,
+                linestyle="", zorder=5)
+        _axes_words(ax)
+    ax_full.add_patch(Rectangle((zoom[0], zoom[2]), zoom[1] - zoom[0], zoom[3] - zoom[2], fill=False,
+                                edgecolor=INK, lw=1.0, ls="-", zorder=6))
+    ax_full.set_title("plano inteiro (o retângulo é ampliado ao lado)", loc="left", color=INK2, fontsize=8)
+    ax_zoom.set_title(f"centro do plano: λ {pt(zoom[0], 0)} a {pt(zoom[1], 0)} dB, γ {pt(zoom[2], 0)} a "
+                      f"{pt(zoom[3], 0)} dB", loc="left", color=INK2, fontsize=8)
+    ax_zoom.set_ylabel("")
+    for side in ("top", "right", "bottom", "left"):
+        ax_zoom.spines[side].set_color(INK)
+
+    # the key: one line per winner, by increasing complexity
+    ax_key.axis("off")
+    head = f"{'nº':>3}  {'configuração':<22}{'kMAC-eq/px':>10}{'taxa':>8}{'PSNR':>8}{'plano':>7}"
+    ax_key.text(0, 1.0, head, transform=ax_key.transAxes, family="monospace", fontsize=6.6, color=INK2,
+                va="top", fontweight="bold")
+    step = 0.97 / (len(order) + 1)
+    for k, s in enumerate(order):
+        r = by_label[spec_label(specs[s])]
+        rate = r["mean_rate_change_pct_vs_fp32"]
+        line = (f"{number[s]:>3}  {spec_label(specs[s]):<22}{pt(C_of[s]):>10}{('+' if rate >= 0 else '') + pt(rate, 2) + '%':>8}"
+                f"{pt(r['mean_psnr_change_db_vs_fp32'], 2):>8}{pt(100 * r['plane_share'], 1) + '%':>7}")
+        flags = (" ★ streaming" if s == s_star else "") + ("" if s in labelled else " (fina demais)")
+        y = 1.0 - (k + 1.3) * step
+        ax_key.text(0, y, line + flags, transform=ax_key.transAxes, family="monospace", fontsize=6.6,
+                    color=INK, va="top", fontweight="bold" if s == s_star else "normal")
+        ax_key.add_patch(Rectangle((-0.035, y - 0.75 * step), 0.025, 0.7 * step, transform=ax_key.transAxes,
+                                   facecolor=cmap(int(norm(C_of[s]))), edgecolor=AXIS, lw=0.4, clip_on=False))
+    note = ("taxa e PSNR: média dos 5 níveis contra o FP32. Rótulo: s = síntese, h = hiper, c = contexto, a = análise, "
+            "pesos/ativações em bits; bloco omitido fica em FP32. Cor = faixa de complexidade.")
+    if dominated is not None and dominated.any():
+        note += " Hachurado: vencedora pior que o FP32 em todos os níveis."
+    fig.text(0.05, 0.02, note, fontsize=6.6, color=MUTED, va="bottom")
+    fig.text(0.05, 0.955, title, fontsize=10, color=INK, va="bottom")
+    fig.text(0.05, 0.915, f"{len(order)} vencedoras numeradas por complexidade crescente; ★ = streaming do artigo "
+                          f"(nº {number[s_star]}, {spec_label(specs[s_star])})", fontsize=7.6, color=INK2, va="bottom")
+    save(fig, path)
+    return len(labelled), len(order)
+
+
+def fig_block_pairs(W_point, meta, lam_db, gam_db, path):
+    """One panel per decoder block: the (weight, activation) pair the winner gives it, by name."""
+    from matplotlib.colors import LogNorm
+    blocks = [("g_s", "síntese ($g_s$)"), ("context", "contexto"), ("hyper", "hiper")]
+    norm = LogNorm(36, 1024)
+    cmap = LinearSegmentedColormap.from_list("bseq", SEQ_RAMP)
+    fig, axes = plt.subplots(1, 3, figsize=(11.0, 3.9), sharey=True)
+    fig.subplots_adjust(wspace=0.08)
+    L, G = np.meshgrid(lam_db, gam_db, indexing="ij")
+    w = np.array([[m["spec"][b][0] for m in meta] for b, _ in blocks])
+    a = np.array([[m["spec"][b][1] for m in meta] for b, _ in blocks])
+    for k, (ax, (_b, title)) in enumerate(zip(axes, blocks)):
+        W, A = w[k][W_point], a[k][W_point]
+        pair = W * 100 + A
+        im = ax.imshow((W * A).T, origin="lower", aspect="auto", interpolation="nearest",
+                       extent=[lam_db[0], lam_db[-1], gam_db[0], gam_db[-1]], cmap=cmap, norm=norm)
+        for p in np.unique(pair):
+            mask = pair == p
+            ax.contour(L, G, mask.astype(float), levels=[0.5], colors=[SURFACE], linewidths=0.6)
+            wp, ap_ = divmod(int(p), 100)
+            text = "FP32" if wp == 32 and ap_ == 32 else f"{wp}/{ap_}"
+            _label_region(ax, mask, lam_db, gam_db, text, "#ffffff" if norm(wp * ap_) > 0.55 else INK,
+                          fontsize=7.5, min_depth=4)
+        ax.plot([10 * np.log10(STREAMING[0])], [10 * np.log10(STREAMING[1])], marker="*", markersize=10,
+                color=INK, markeredgecolor="#ffffff", markeredgewidth=0.8, linestyle="", zorder=5)
+        ax.set_title(title, loc="left", color=INK)
+        ax.set_xlabel(r"$\lambda$ (dB)   peso da taxa $\rightarrow$")
+    axes[0].set_ylabel(r"$\gamma$ (dB)   peso da complexidade $\rightarrow$")
+    cb = fig.colorbar(im, ax=axes, pad=0.01, fraction=0.025)
+    ticks = [48, 80, 120, 192, 1024]
+    cb.set_ticks(ticks)
+    cb.set_ticklabels(["6×8", "8×10", "10×12", "12×16", "FP32"])
+    cb.minorticks_off()
+    cb.set_label("bits de peso × bits de ativação", color=INK2)
+    cb.outline.set_edgecolor(AXIS)
+    fig.text(0.125, 0.99, "O que a vencedora faz em cada bloco: pesos/ativações (bits); ★ = streaming do artigo",
+             fontsize=8.5, color=INK, va="bottom")
+    save(fig, path)
+
+
+def near_ties(D, R, C, idx, spec_id, lam, gam, cost, tol=0.01):
+    """At each application, how many configurations cost at most (1 + tol) x the best."""
+    sid = spec_id[idx]
+    uniq, inv = np.unique(sid, return_inverse=True)
+    onehot = np.zeros((len(idx), len(uniq)))
+    onehot[np.arange(len(idx)), inv] = 1
+    out = np.empty((len(lam), len(gam)), dtype=int)
+    for a, l in enumerate(lam):
+        J = cost_row(D[:, idx], R[:, idx], C[:, idx], l, gam, cost)[0]
+        near = (J <= (1 + tol) * J.min(axis=1, keepdims=True)).astype(float)
+        out[a] = ((near @ onehot) > 0).sum(axis=1)
+    return out
+
+
+def fig_ties(ties, lam_db, gam_db, title, subtitle, path):
+    """Where the name of the winner is a matter of ties: configurations within 1% of the best."""
+    from matplotlib.colors import BoundaryNorm
+    bounds = [0.5, 1.5, 2.5, 5.5, 10.5, 20.5, max(21.5, ties.max() + 0.5)]
+    names = ["1", "2", "3–5", "6–10", "11–20", f"21–{ties.max()}" if ties.max() > 21 else "21"]
+    cmap = ListedColormap(SEQ_RAMP[1:7])
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    im = ax.imshow(ties.T, origin="lower", aspect="auto", interpolation="nearest",
+                   extent=[lam_db[0], lam_db[-1], gam_db[0], gam_db[-1]], cmap=cmap, norm=BoundaryNorm(bounds, 6))
+    ax.plot([10 * np.log10(STREAMING[0])], [10 * np.log10(STREAMING[1])], marker="*", markersize=13, color=INK,
+            markeredgecolor="#ffffff", markeredgewidth=1.0, linestyle="", zorder=5)
+    _axes_words(ax)
+    ax.set_title(title, loc="left", color=INK, pad=22)
+    ax.text(0, 1.015, subtitle, transform=ax.transAxes, fontsize=7.2, color=INK2, va="bottom")
+    cb = fig.colorbar(im, ax=ax, pad=0.02, fraction=0.045, ticks=[(bounds[k] + bounds[k + 1]) / 2 for k in range(6)])
+    cb.set_ticklabels(names)
+    cb.set_label("configurações a até 1% do melhor custo", color=INK2)
+    cb.outline.set_edgecolor(AXIS)
+    save(fig, path)
+
+
 def fig_cost(J, lam_db, gam_db, label, path):
     fig, ax = plt.subplots(figsize=(4.6, 3.7))
     im = ax.imshow(10 * np.log10(J).T, origin="lower", aspect="auto",
@@ -470,6 +752,25 @@ def main():
                     os.path.join(args.out_dir, f"nuvem_projecoes{tag}.png"))
     fig_block_bits(W_point, meta, lam_db, gam_db, os.path.join(args.out_dir, f"mapa_bits_por_bloco{tag}.png"))
     fig_cost(kept[fp_local], lam_db, gam_db, "FP32", os.path.join(args.out_dir, f"custo_J_fp32{tag}.png"))
+
+    # readable variants: colour by the winner's complexity, the pair each block gets, and the ties
+    s_star = int(W_spec[ia, ig])
+    r_star = next(r for r in rows if r["label"] == stream)
+    sub = (f"cor = complexidade da vencedora · linhas = fronteiras · ★ streaming do artigo: {stream}, "
+           f"{pt(C_of[s_star])} kMAC-eq/px, taxa {'+' if r_star['mean_rate_change_pct_vs_fp32'] >= 0 else ''}"
+           f"{pt(r_star['mean_rate_change_pct_vs_fp32'], 2)}%, {pt(r_star['mean_psnr_change_db_vs_fp32'], 2)} dB")
+    fig_map_complexity(W_spec, specs, C_of, lam_db, gam_db, title, sub,
+                       os.path.join(args.out_dir, f"mapa_complexidade{tag}.png"),
+                       dominated=np.isin(W_point, list(dominated)), star_label=stream)
+    n_lab, n_win = fig_map_numbered(W_spec, specs, C_of, rows, lam_db, gam_db, title,
+                                    os.path.join(args.out_dir, f"mapa_numerado{tag}.png"),
+                                    dominated=np.isin(W_point, list(dominated)))
+    print(f"  numbered map: {n_lab} of {n_win} winners carry their number on the map")
+    fig_block_pairs(W_point, meta, lam_db, gam_db, os.path.join(args.out_dir, f"mapa_pares_por_bloco{tag}.png"))
+    ties = near_ties(D, R, C, idx, spec_id, lam, gam, args.cost)
+    fig_ties(ties, lam_db, gam_db, f"Onde o nome da vencedora é questão de empate — {kind}",
+             f"em {100 * (ties > 1).mean():.0f}% do plano há mais de uma configuração a até 1% do melhor custo".replace(".", ","),
+             os.path.join(args.out_dir, f"mapa_empates{tag}.png"))
 
 
 if __name__ == "__main__":
